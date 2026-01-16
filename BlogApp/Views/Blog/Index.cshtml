@@ -1,0 +1,113 @@
+﻿@model IEnumerable<BlogApp.Models.Blog>
+
+@{
+    ViewData["Title"] = "Blogs";
+}
+
+<div class="container mt-5" style="max-width: 900px;">
+
+    <!-- Success Alert with Close Button -->
+    @if (TempData["Deleted"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Deleted"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-journal-text"></i> Blog Feed
+        </h3>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> New Blog
+        </a>
+    </div>
+
+    <!-- STACK STYLE BLOG LIST -->
+    @foreach (var item in Model)
+    {
+        <div class="card shadow-sm mb-4 border-0">
+
+            <div class="card-body">
+
+                <!-- Title -->
+                <h4 class="fw-bold text-dark">
+                    @item.Title
+                </h4>
+
+                <!-- Meta -->
+                <div class="text-muted mb-2">
+                    <small>
+                        <i class="bi bi-calendar-event"></i>
+                        @item.CreatedAt.ToString("dd MMM yyyy")
+                    </small>
+                </div>
+
+                <!-- Content Preview -->
+                <p class="text-muted fs-6">
+                    @(item.Content.Length > 250
+                                    ? item.Content.Substring(0, 250) + "..."
+                                    : item.Content)
+            </p>
+
+                <hr />
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Details" asp-route-id="@item.Id"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> Read More
+                    </a>
+
+                    <div>
+                        <a asp-action="Edit" asp-route-id="@item.Id"
+                           class="btn btn-sm btn-warning me-2">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id"
+                           class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        }
+
+</div>
+
+
+<nav aria-label="Page navigation">
+    <ul class="pagination d-flex justify-content-center flex-wrap">
+
+        <!-- Previous -->
+        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+            <a class="page-link"
+               href="?page=@(ViewBag.CurrentPage > 1 ? ViewBag.CurrentPage - 1 : 1)">
+                Prev
+            </a>
+        </li>
+
+        <!-- Page Numbers -->
+        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+        {
+            <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                <a class="page-link" href="?page=@i">@i</a>
+            </li>
+        }
+
+        <!-- Next -->
+        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+            <a class="page-link"
+               href="?page=@(ViewBag.CurrentPage<ViewBag.TotalPages? ViewBag.CurrentPage + 1 : ViewBag.TotalPages)">
+                Next
+            </a>
+        </li>
+
+    </ul>
+</nav>
